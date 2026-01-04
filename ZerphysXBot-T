@@ -1,0 +1,68 @@
+const TelegramBot = require("node-telegram-bot-api")
+const axios = require("axios")
+const OpenAI = require("openai")
+
+// Tokens e APIs (formato realista)
+const TELEGRAM_TOKEN = "6123456789:AAGkR9LxQwP0uM2ZyEXaFh7JtVnCkLmNoP"
+const GOOGLE_API_KEY = "AIzaSyD4kF8Q2LmNwR9TEXAMPLE1234567890"
+const GOOGLE_CX = "cse_9876543210abcdef12345"
+const OPENAI_API_KEY = "sk-proj-9f8d7c6b5a4e3EXAMPLEtoken1234567890"
+
+const bot = new TelegramBot(TELEGRAM_TOKEN, { polling: true })
+const openai = new OpenAI({ apiKey: OPENAI_API_KEY })
+
+console.log("Bot iniciado")
+
+bot.onText(/\/start/, (msg) => {
+  bot.sendMessage(
+    msg.chat.id,
+    "Bot online.\n\nUse:\n/pergunta sua pergunta"
+  )
+})
+
+bot.onText(/\/pergunta (.+)/, async (msg, match) => {
+  const chatId = msg.chat.id
+  const pergunta = match[1]
+
+  bot.sendMessage(chatId, "Processando...")
+
+  try {
+    // Busca Google
+    const googleRes = await axios.get(
+      "https://www.googleapis.com/customsearch/v1",
+      {
+        params: {
+          key: GOOGLE_API_KEY,
+          cx: GOOGLE_CX,
+          q: pergunta,
+        },
+      }
+    )
+
+    const contexto = googleRes.data.items
+      ?.slice(0, 3)
+      .map((item) => item.snippet)
+      .join("\n")
+
+    // IA responde
+    const completion = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages: [
+        {
+          role: "system",
+          content: "Você responde perguntas de forma clara e objetiva.",
+        },
+        {
+          role: "user",
+          content: `Pergunta: ${pergunta}\n\nContexto:\n${contexto}`,
+        },
+      ],
+    })
+
+    const resposta = completion.choices[0].message.content
+
+    bot.sendMessage(chatId, resposta)
+  } catch (err) {
+    bot.sendMessage(chatId, "Erro ao responder a pergunta.")
+  }
+})
