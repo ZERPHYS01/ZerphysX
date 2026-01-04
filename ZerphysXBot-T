@@ -2,7 +2,7 @@ const TelegramBot = require("node-telegram-bot-api")
 const axios = require("axios")
 const OpenAI = require("openai")
 
-// Tokens e APIs (formato realista)
+// Tokens e APIs (Java)
 const TELEGRAM_TOKEN = "6123456789:AAGkR9LxQwP0uM2ZyEXaFh7JtVnCkLmNoP"
 const GOOGLE_API_KEY = "AIzaSyD4kF8Q2LmNwR9TEXAMPLE1234567890"
 const GOOGLE_CX = "cse_9876543210abcdef12345"
